@@ -1,40 +1,50 @@
 # Desenvolvimento e segurança das dependências
 
-Use Node 22.23.4 (registrado em `.nvmrc`) e npm 10.9.2. Instale com `npm ci`;
-os scripts usam o `ngtw` local resolvido pelo lockfile. O CI seleciona essas
-versões e não instala `ng-tailwindcss` globalmente.
+Use Node 22.23.4 e npm 10.9.2, com `npm ci`. O workspace usa Angular 21.2,
+TypeScript 5.9.3 e Tailwind 2.2.19. A modernização está em validação.
 
 - `npm run lint`: verifica o código.
 - `npm run build-ngt`: compila a biblioteca em produção.
+- `npm run css:build -- --purge`: gera CSS com Tailwind 2 e PurgeCSS 4.
 - `npm run build`: verifica lint e compila biblioteca, CSS e demonstração.
-- `npm run audit:critical`: audita incluindo dependências dev e falha quando
-  houver vulnerabilidade crítica. As demais severidades continuam visíveis.
+- `npm run audit:critical`: bloqueia críticas, incluindo dev. Para o aceite
+  de todas as severidades, verificar também `npm audit --include=dev`.
 
-Os overrides de ferramentas mantêm Angular 19 e Tailwind 2:
+O gerador `scripts/build-css.mjs` substitui ng-tailwindcss e conserva caminhos,
+conteúdo da biblioteca compilada, safelists, extratores, fontes e keyframes em
+`css-build.config.cjs`. Codelyzer e os targets/configurações TSLint foram
+removidos. ESLint continua sendo o lint do projeto.
 
-| Consumidor | Versão resolvida | Motivo |
+Os componentes select usam os signals searchInput e dropdownPanel do
+ng-select 21; imports de Inputmask e ev-date-picker usam suas entradas
+públicas. O demo preserva Zone.js explicitamente. Os peers da biblioteca
+passam a declarar Angular 21.2.27 e ng-select 21.8.2; não inferir suporte a
+Angular 19 por ela ter sido compatível antes da migração.
+
+| Consumidor | Override | Motivo |
 |---|---|---|
-| Builders Angular | piscina 4.9.4 | Corrigir a versão fixada pelos builders |
-| Angular CLI | pacote 20.0.2 | Admitir tar 7 no contrato do consumidor |
-| Árvore de ferramentas | tar 7.5.24 | Eliminar todas as cópias com críticas |
-| express | proxy-addr 2.0.8 | Correção compatível com a faixa do consumidor |
+| Angular CLI | pacote 22.0.2 | Cadeia corrigida de download/extração |
+| Ferramentas | tar 8.1.9 | Eliminar cópias vulneráveis |
+| PurgeCSS | glob 14.0.9 | Cadeia glob/minimatch corrigida; uso de glob.sync |
+| sockjs | websocket-driver 0.8.3 e uuid 11.1.1 | Corrigir dependências legadas |
+| express | proxy-addr 2.0.8 | Correção compatível |
 | launch-editor | shell-quote 1.12.0 | Correção na mesma major |
-| sockjs | websocket-driver 0.8.3 | Corrigir o driver fixado na faixa 0.7 |
+| Build | vite 7.3.8 | Resolução compatível do tooling |
+| CSS crítico | beasties 0.5.7 | Cadeia css-what corrigida |
+| Consumidores v3 | http-proxy-middleware 3.0.11 | Corrigir v3 preservando v2 |
+| Minificação | terser 5.51.4 | Versão corrigida |
 
-Remova cada override quando o consumidor admitir a correção nativamente e o
-lockfile regenerado passar por audit, instalação limpa e builds. Tar 7.5.24
-ainda tem avisos altos: zero críticas não significa zero vulnerabilidades.
-Valide também servidor de desenvolvimento e WebSocket ao mudar esses consumidores.
+Remover cada override quando o consumidor admitir a correção nativamente e
+instalação limpa, audit e validação funcional confirmarem a nova árvore.
+O builder já resolve piscina sem o override anterior. Comparar audit completo
+e `--omit=dev`, caminhos nodes e cadeias via; o audit da raiz não representa
+sozinho o pacote distribuído. Guardar JSONs e repetir contagens divergentes.
 
-Ao investigar um audit, compare o resultado completo com `--omit=dev`, confira
-os caminhos `nodes` e a cadeia `via`. O recorte sem dev da raiz abrange este
-workspace de documentação; não representa sozinho as dependências do pacote
-publicado em `projects/ng-tailwind/package.json`. Uma mudança nas ferramentas
-da raiz não exige publicar a biblioteca nem corrige automaticamente o Web.
-
-Se os totais variarem entre chamadas para o mesmo lockfile, preserve os JSONs
-e repita antes/depois com Node/npm iguais e caches isolados por árvore.
-Use as contagens que se repetem e confira os avisos transitivos em `via`.
+Esta mudança afeta a biblioteca distribuída: o Web precisa consumir a versão
+corrigida. O tarball local serve para validação; não substitui a publicação
+coordenada e a atualização do lockfile do consumidor. Nenhuma versão foi
+incrementada ou publicada nesta etapa. O pacote compilado continua identificado
+como 7.0.20 apenas para ensaio local; ele não equivale à 7.0.20 do registry.
 
 # Publicação
 
