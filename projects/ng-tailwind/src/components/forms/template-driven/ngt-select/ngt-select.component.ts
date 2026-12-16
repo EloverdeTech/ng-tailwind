@@ -328,16 +328,7 @@ export class NgtSelectComponent extends NgtControlValueAccessor implements OnCha
     }
 
     public getFilterInputValue() {
-        let inputField = this.ngSelectComponent.searchInput ?
-            this.ngSelectComponent.searchInput :
-            this.ngSelectComponent['searchInput'];
-
-        if (
-            inputField &&
-            inputField.nativeElement
-        ) {
-            return inputField.nativeElement.value;
-        }
+        return this.ngSelectComponent.searchInput()?.nativeElement.value;
     }
 
     public itemSearchFn = (term: string, item: any) => {
@@ -488,11 +479,18 @@ export class NgtSelectComponent extends NgtControlValueAccessor implements OnCha
         this.changeDetector.detectChanges();
 
         setTimeout(() => {
+            const dropdownPanel = this.ngSelectComponent.dropdownPanel();
+            const content = dropdownPanel?.contentElementRef();
+
+            if (!content) {
+                return;
+            }
+
             const ngSelectElement = this.ngSelectComponent.element;
             const ngSelectHeight = ngSelectElement.offsetHeight;
             const ngSelectYPosition = ngSelectElement.getBoundingClientRect().y;
 
-            const dropdownHeight = this.ngSelectComponent.dropdownPanel.contentElementRef.nativeElement.offsetHeight;
+            const dropdownHeight = content.nativeElement.offsetHeight;
             const openedSelectHeight = ngSelectHeight + dropdownHeight;
 
             const parentYPosition = parentContainer.getBoundingClientRect().y;
@@ -508,9 +506,9 @@ export class NgtSelectComponent extends NgtControlValueAccessor implements OnCha
                 ? 'top'
                 : 'bottom';
 
-            (<any>this.ngSelectComponent.dropdownPanel['_currentPosition']) = dropdownPosition;
+            dropdownPanel['_currentPosition'] = dropdownPosition;
 
-            this.ngSelectComponent.dropdownPanel['_updateDropdownClass'](dropdownPosition);
+            dropdownPanel['_updateDropdownClass'](dropdownPosition);
         });
     }
 

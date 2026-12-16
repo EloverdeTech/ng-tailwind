@@ -1,5 +1,5 @@
 import { ElementRef } from '@angular/core';
-import Inputmask from 'inputmask/dist/inputmask.es6.js';
+import Inputmask from 'inputmask';
 
 export enum InputMaskEnum {
     CPF = 'cpf',

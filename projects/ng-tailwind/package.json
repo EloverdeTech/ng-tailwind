@@ -2,9 +2,9 @@
     "name": "ng-tailwind",
     "version": "7.0.20",
     "peerDependencies": {
-        "@angular/common": ">=19.0.0",
-        "@angular/core": ">=19.0.0",
-        "@ng-select/ng-select": ">=10.0.3",
+        "@angular/common": "^21.2.27",
+        "@angular/core": "^21.2.27",
+        "@ng-select/ng-select": "^21.8.2",
         "ngx-dropzone": ">=3.1.0",
         "eloverde-doc-viewer": ">=2.0.0",
         "viewerjs": ">=1.10.5",

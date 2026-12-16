@@ -18,11 +18,18 @@ export class NgtReactiveSelectDropdownService {
         }
 
         setTimeout(() => {
+            const dropdownPanel = ngSelectComponent.dropdownPanel();
+            const content = dropdownPanel?.contentElementRef();
+
+            if (!content) {
+                return;
+            }
+
             const ngSelectElement = ngSelectComponent.element;
             const ngSelectHeight = ngSelectElement.offsetHeight;
             const ngSelectYPosition = ngSelectElement.getBoundingClientRect().y;
 
-            const dropdownHeight = ngSelectComponent.dropdownPanel.contentElementRef.nativeElement.offsetHeight;
+            const dropdownHeight = content.nativeElement.offsetHeight;
             const openedSelectHeight = ngSelectHeight + dropdownHeight;
 
             const parentYPosition = parentContainer.getBoundingClientRect().y;
@@ -38,9 +45,9 @@ export class NgtReactiveSelectDropdownService {
                 ? 'top'
                 : 'bottom';
 
-            (<any>ngSelectComponent.dropdownPanel['_currentPosition']) = dropdownPosition;
+            dropdownPanel['_currentPosition'] = dropdownPosition;
 
-            ngSelectComponent.dropdownPanel['_updateDropdownClass'](dropdownPosition);
+            dropdownPanel['_updateDropdownClass'](dropdownPosition);
         });
     }
 }

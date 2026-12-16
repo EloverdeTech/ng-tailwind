@@ -17,8 +17,7 @@ import { ControlContainer, NgForm, Validators } from '@angular/forms';
 import { english } from 'flatpickr/dist/l10n/default.js';
 import { Portuguese } from 'flatpickr/dist/l10n/pt.js';
 import moment from 'moment';
-import { FlatpickrOptions } from 'ev-date-picker';
-import { EvDatePickerComponent } from 'ev-date-picker/ev-date-picker.component';
+import { EvDatePickerComponent, FlatpickrOptions } from 'ev-date-picker';
 import { Subscription } from 'rxjs';
 
 import { NgtControlValueAccessor, NgtValueAccessorProvider } from '../../../../base/ngt-control-value-accessor';

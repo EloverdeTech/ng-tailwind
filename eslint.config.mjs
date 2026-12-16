@@ -17,10 +17,19 @@ export default [
             "src/assets/**",
             "tailwind.config.js",
             "eslint.config.mjs",
-            "ng-tailwind-config.js"
+            "css-build.config.cjs"
         ]
     },
     {
+        files: ["scripts/**/*.mjs"],
+        languageOptions: {
+            ecmaVersion: "latest",
+            sourceType: "module",
+            globals: { console: "readonly", process: "readonly" },
+        },
+    },
+    {
+        files: ["**/*.ts"],
         languageOptions: {
             ecmaVersion: "latest",
             sourceType: "module",

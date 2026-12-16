@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, provideZoneChangeDetection } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import {
@@ -27,6 +27,7 @@ import { NgtTranslateDefaultService } from './services/ngt-translate-default.ser
         HomeModule
     ],
     providers: [
+        provideZoneChangeDetection(),
         {
             provide: NgtHttpFormService,
             useClass: NgtHttpFormTestService

@@ -9,12 +9,12 @@
     "experimentalDecorators": true,
     "allowSyntheticDefaultImports": true,
     "module": "esnext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "importHelpers": true,
     "target": "ES2022",
     "types": ["node"],
     "lib": [
-      "es2018",
+      "es2022",
       "dom"
     ],
     "paths": {

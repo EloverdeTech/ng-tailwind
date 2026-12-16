@@ -389,13 +389,7 @@ export class NgtReactiveSelectComponent extends NgtControlValueAccessor implemen
     }
 
     public getFilterInputValue(): string {
-        let inputField = this.ngSelectComponent.searchInput
-            ? this.ngSelectComponent.searchInput
-            : this.ngSelectComponent['searchInput'];
-
-        if (inputField?.nativeElement) {
-            return inputField.nativeElement.value;
-        }
+        return this.ngSelectComponent.searchInput()?.nativeElement.value;
     }
 
     public getCompareWith(): (a: any, b: any) => boolean {
