@@ -10,7 +10,8 @@
     "test": "ng test",
     "lint": "eslint . --ext .ts",
     "fix-lint": "eslint . --ext .ts --fix",
-    "e2e": "ng e2e"
+    "e2e": "ng e2e",
+    "audit:critical": "npm audit --include=dev --audit-level=critical"
   },
   "dependencies": {
     "@angular-devkit/core": "^19.2.3",
@@ -54,5 +55,29 @@
     "postcss": "^8.5.3",
     "ts-node": "^10.9.2",
     "typescript": "5.8.2"
+  },
+  "overrides": {
+    "@angular-devkit/build-angular": {
+      "piscina": "4.9.4"
+    },
+    "@angular/build": {
+      "piscina": "4.9.4"
+    },
+    "@angular/cli": {
+      "pacote": "20.0.2"
+    },
+    "sockjs": {
+      "websocket-driver": "0.8.3"
+    },
+    "express": {
+      "proxy-addr": "2.0.8"
+    },
+    "launch-editor": {
+      "shell-quote": "1.12.0"
+    },
+    "tar": "7.5.24"
+  },
+  "engines": {
+    "node": ">=22.23.4 <23"
   }
 }
