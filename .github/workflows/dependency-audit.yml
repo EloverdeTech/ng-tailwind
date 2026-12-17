@@ -1,0 +1,56 @@
+name: Dependency audit
+
+on:
+  pull_request:
+    branches:
+      - master
+      - develop
+
+  schedule:
+    - cron: '17 11 * * *'
+
+  workflow_dispatch:
+
+  push:
+    branches:
+      - master
+      - develop
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - '.nvmrc'
+      - '.github/workflows/dependency-audit.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  audit-critical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version-file: .nvmrc
+
+    - name: Setup npm and report versions
+      run: |
+        npm install -g npm@10.9.2
+        node -v
+        npm -v
+        git rev-parse HEAD
+
+    - name: Audit critical vulnerabilities
+      shell: bash
+      run: npm run --silent audit:critical -- --package-lock-only --json | tee npm-audit.json
+
+    - name: Upload audit report
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: npm-audit-${{ github.run_id }}-${{ github.run_attempt }}
+        path: npm-audit.json
+        retention-days: 14
