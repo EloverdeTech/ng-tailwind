@@ -10,6 +10,32 @@ versões e não instala `ng-tailwindcss` globalmente.
 - `npm run audit:critical`: audita incluindo dependências dev e falha quando
   houver vulnerabilidade crítica. As demais severidades continuam visíveis.
 
+O workflow `.github/workflows/dependency-audit.yml` acompanha a segurança
+separadamente do workflow `BUILD`. Ele roda nas PRs para `master` e `develop`,
+sem filtro de arquivos, auditando o lockfile do candidato de merge. Pushes
+nessas branches também disparam o audit quando alteram `package.json`,
+`package-lock.json`, `.nvmrc` ou o próprio workflow.
+
+Há uma execução diária às 11:17 UTC (08:17 de Brasília) sobre `master` e a
+opção manual em **Actions > Dependency audit > Run workflow**. O agendamento
+e a opção manual exigem o arquivo na branch padrão (`master`); o horário
+agendado está sujeito a atrasos do GitHub Actions.
+
+O job `audit-critical` executa
+`npm run --silent audit:critical -- --package-lock-only --json`, incluindo
+dependências dev sem instalar os pacotes do projeto. O SHA auditado aparece
+no log; o relatório fica no log e no artefato `npm-audit-*` por 14 dias,
+inclusive quando houver críticas. Críticas ou erros na consulta deixam esse
+workflow vermelho, sem interromper o build. Mantenha `audit-critical` fora
+dos checks obrigatórios das branches; não há `continue-on-error` nem
+conversão de falha em sucesso.
+
+O time acompanha os resultados em Actions e nas PRs, priorizando as correções
+separadamente das entregas. Novos advisories podem aparecer sem alteração no
+lockfile. Falha de rede/registry exige conferir o erro e repetir a consulta;
+ausência de relatório válido não comprova zero críticas. O workflow não abre
+issues nem envia mensagens externas automaticamente.
+
 Os overrides de ferramentas mantêm Angular 19 e Tailwind 2:
 
 | Consumidor | Versão resolvida | Motivo |
@@ -20,6 +46,7 @@ Os overrides de ferramentas mantêm Angular 19 e Tailwind 2:
 | express | proxy-addr 2.0.8 | Correção compatível com a faixa do consumidor |
 | launch-editor | shell-quote 1.12.0 | Correção na mesma major |
 | sockjs | websocket-driver 0.8.3 | Corrigir o driver fixado na faixa 0.7 |
+| Consumidores de Vite | Vite 6.4.6 | Corrigir GHSA-p4f5-76q4-ffq7 em todas as cópias, mantendo a linha 6 |
 
 Remova cada override quando o consumidor admitir a correção nativamente e o
 lockfile regenerado passar por audit, instalação limpa e builds. Tar 7.5.24
